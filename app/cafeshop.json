@@ -1,0 +1,55 @@
+{
+  "banner":{
+    "image": "banner.jpg"
+  },
+  "menu": {
+    "coffee": {
+      "americano": {
+        "price": 250,
+        "image": "americano.jpg"
+      },
+      "iced_coffee": {
+        "price": 300,
+        "image": "icedcoffee.jpg"
+      },
+      "latte": {
+        "price": 280,
+        "image": "latte1.jpg"
+      }
+    },
+    "tea": {
+      "chai": {
+        "price": 200,
+        "image": "chai.jpg"
+      }
+    },
+    "desserts": {
+      "cookies": {
+        "price": 150,
+        "image": "cookies.jpg"
+      },
+      "croissants": {
+        "price": 180,
+        "image": "croissant.jpg"
+      },
+      "donuts": {
+        "price": 170,
+        "image": "donuts.jpg"
+      },
+      "muffins": {
+        "price": 160,
+        "image": "muffins.jpg"
+      }
+    },
+    "snacks": {
+      "pizza": {
+        "price": 400,
+        "image": "pizza.jpg"
+      },
+      "sandwich": {
+        "price": 350,
+        "image": "sandwich.jpg"
+      }
+    }
+  }
+}

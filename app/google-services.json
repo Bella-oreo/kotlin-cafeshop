@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "485933175768",
+    "project_id": "cafebella77",
+    "storage_bucket": "cafebella77.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:485933175768:android:9a4b51ed0b47d4409098ad",
+        "android_client_info": {
+          "package_name": "com.example.cafeshop"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCT2qqS7rp8DlnoFLIu2uRCW5zu5UETY7c"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Primary Brand Colors -->
+    <color name="coffeeBrown">#4B2E2E</color>   <!-- strong coffee brown -->
+    <color name="latteBeige">#DCC7AA</color>   <!-- warm latte beige -->
+    <color name="espressoDark">#2E1B0E</color> <!-- deep espresso brown -->
+    <color name="creamWhite">#F8F5F0</color>   <!-- background cream -->
+
+    <!-- Accents -->
+    <color name="amberAccent">#E7A54F</color>  <!-- highlight button / call to action -->
+    <color name="softTan">#C9A66B</color>      <!-- secondary accents -->
+
+    <!-- Text Colors -->
+    <color name="textPrimary">#2B2B2B</color>  <!-- main text -->
+    <color name="textSecondary">#6E6E6E</color> <!-- muted text -->
+    <color name="textOnDark">#FFFFFF</color>   <!-- text on coffee brown -->
+
+    <!-- Optional UI Variations -->
+    <color name="backgroundLight">#FAF8F5</color>
+    <color name="backgroundDark">#1C1C1C</color>
+
+
+
+</resources>
+
