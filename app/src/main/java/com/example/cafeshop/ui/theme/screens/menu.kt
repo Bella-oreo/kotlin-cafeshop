@@ -13,26 +13,33 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import com.example.cafeshop.R
+import coil.compose.rememberAsyncImagePainter
 import com.example.cafeshop.ui.theme.CoffeeBrown
 import com.example.cafeshop.ui.theme.LatteBeige
+import com.google.firebase.database.*
 
+/** ---------- DATA MODEL ---------- **/
 data class MenuItem(
-    val name: String,
-    val description: String,
-    val price: String,
-    val imageRes: Int
-)
+    val name: String = "",
+    val description: String = "",
+    val price: String = "",
+    val imageurl: String = "",
+    val `image-url`: String = "" // handles inconsistent field name
+) {
+    val imageUrl: String
+        get() = if (imageurl.isNotEmpty()) imageurl else `image-url`
+}
 
+/** ---------- MAIN MENU SCREEN ---------- **/
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MenuScreen(navController: NavController) {
@@ -125,64 +132,71 @@ fun MenuScreen(navController: NavController) {
     }
 }
 
+/** ---------- MENU SCREEN CONTENT ---------- **/
 @Composable
 fun MenuScreenContent(modifier: Modifier = Modifier) {
-    val hotCoffeeItems = listOf(
-        MenuItem("Cappuccino", "Rich espresso with steamed milk foam", "Ksh 350", R.drawable.cappuchino),
-        MenuItem("Latte", "Smooth blend of espresso and creamy milk", "Ksh 320", R.drawable.latte),
-        MenuItem("Mocha", "Espresso, chocolate, and milk harmony", "Ksh 400", R.drawable.mocha),
-        MenuItem("Espresso", "Strong and bold shot of pure coffee", "Ksh 250", R.drawable.expresso)
-    )
+    val database = FirebaseDatabase.getInstance().getReference("menu")
+    val categoryMap = remember { mutableStateMapOf<String, List<MenuItem>>() }
 
-    val coldDrinkItems = listOf(
-        MenuItem("Iced Latte", "Chilled espresso with cold milk", "Ksh 380", R.drawable.icedlatte),
-        MenuItem("Cold Brew", "Brewed cold for 12 hours, smooth taste", "Ksh 420", R.drawable.coldbrew),
-        MenuItem("Iced Mocha", "Cold coffee with chocolate flavor", "Ksh 450", R.drawable.mocha)
-    )
+    // Fetch categories and items
+    LaunchedEffect(Unit) {
+        database.addValueEventListener(object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                categoryMap.clear()
+                for (categorySnap in snapshot.children) {
+                    val categoryName = categorySnap.key ?: continue
+                    val itemList = mutableListOf<MenuItem>()
+                    for (itemSnap in categorySnap.children) {
+                        val item = itemSnap.getValue(MenuItem::class.java)
+                        if (item != null) {
+                            itemList.add(item)
+                        }
+                    }
+                    categoryMap[categoryName] = itemList
+                }
+            }
 
-    val pastryItems = listOf(
-        MenuItem("Croissant", "Freshly baked buttery delight", "Ksh 200", R.drawable.croissant),
-        MenuItem("Chocolate Muffins", "Decadent and moist with ganache topping", "Ksh 450", R.drawable.muffins),
-        MenuItem("Donut", "Sweet, soft, and freshly made", "Ksh 250", R.drawable.donuts)
-    )
+            override fun onCancelled(error: DatabaseError) {
+                // Optional: log or handle error
+            }
+        })
+    }
 
+    // Display all categories and their menu items
     LazyColumn(
-        modifier = modifier
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        modifier = modifier.padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-        item {
-            Text(
-                text = "Our Menu",
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold,
-                color = CoffeeBrown,
-                modifier = Modifier.padding(vertical = 8.dp)
-            )
+        if (categoryMap.isEmpty()) {
+            item {
+                Text(
+                    text = "Loading menu...",
+                    color = Color.Gray,
+                    fontSize = 16.sp,
+                    modifier = Modifier.padding(top = 20.dp)
+                )
+            }
+        } else {
+            categoryMap.forEach { (category, items) ->
+                item {
+                    Text(
+                        text = category.replace("-", " ").replaceFirstChar { it.uppercase() },
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = CoffeeBrown,
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    )
+                }
+
+                items(items) { item ->
+                    MenuItemCard(item)
+                }
+            }
         }
-
-        item { CategoryHeader("Hot Coffee") }
-        items(hotCoffeeItems) { item -> MenuItemCard(item) }
-
-        item { CategoryHeader("Cold Beverages") }
-        items(coldDrinkItems) { item -> MenuItemCard(item) }
-
-        item { CategoryHeader("Pastries & Snacks") }
-        items(pastryItems) { item -> MenuItemCard(item) }
     }
 }
 
-@Composable
-fun CategoryHeader(title: String) {
-    Text(
-        text = title,
-        fontSize = 22.sp,
-        fontWeight = FontWeight.SemiBold,
-        color = CoffeeBrown,
-        modifier = Modifier.padding(vertical = 8.dp)
-    )
-}
-
+/** ---------- EACH MENU ITEM CARD ---------- **/
 @Composable
 fun MenuItemCard(item: MenuItem) {
     Card(
@@ -200,13 +214,12 @@ fun MenuItemCard(item: MenuItem) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Image(
-                painter = painterResource(id = item.imageRes),
+                painter = rememberAsyncImagePainter(item.imageUrl),
                 contentDescription = item.name,
-                contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(120.dp)
-                    .padding(4.dp)
-                    .background(Color.LightGray, RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(10.dp)),
+                contentScale = ContentScale.Crop
             )
 
             Spacer(modifier = Modifier.width(12.dp))
@@ -238,6 +251,7 @@ fun MenuItemCard(item: MenuItem) {
     }
 }
 
+/** ---------- PREVIEW ---------- **/
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun MenuPreview() {

@@ -1,0 +1,70 @@
+{
+  "menu": {
+    "cold-drinks": {
+      "cold-brew": {
+        "description": "Brewed cold for 12 hours, smooth taste",
+        "imageurl": "https://res.cloudinary.com/dl8oh2h7z/image/upload/v1761894106/coldbrew_dwrova.png",
+        "name": "Cold Brew",
+        "price": "Ksh 420"
+      },
+      "iced-latte": {
+        "description": "Chilled espresso with cold milk",
+        "imageurl": "https://res.cloudinary.com/dl8oh2h7z/image/upload/v1761893926/icedlatte_anvoww.png",
+        "name": "iced Latte",
+        "price": "Ksh 380"
+      },
+      "iced-mocha": {
+        "description": "Cold coffee with chocolate flavor",
+        "imageurl": "https://res.cloudinary.com/dl8oh2h7z/image/upload/v1761893448/mocha_pnlina.png",
+        "name": "Iced Mocha",
+        "price": "Ksh 450"
+      }
+    },
+    "hot-coffee": {
+      "cappuccino": {
+        "description": "Rich espresso with steamed milk foam",
+        "imageurl": "https://res.cloudinary.com/dl8oh2h7z/image/upload/v1761891779/cappuchino_zqbzxe.png",
+        "name": "Cappuccino",
+        "price": "Ksh 350"
+      },
+      "expresso": {
+        "description": "Strong and bold shot of pure coffee",
+        "imageurl": "https://res.cloudinary.com/dl8oh2h7z/image/upload/v1761893628/expresso_tnsg3q.png",
+        "name": "Expresso",
+        "price": "Ksh 250"
+      },
+      "latte": {
+        "description": "Smooth blend of espresso and creamy milk",
+        "imageurl": "https://res.cloudinary.com/dl8oh2h7z/image/upload/v1761893262/latte_pek65n.png",
+        "name": "Latte",
+        "price": "Ksh 320"
+      },
+      "mocha": {
+        "description": "Espresso, chocolate, and milk harmony",
+        "imageurl": "https://res.cloudinary.com/dl8oh2h7z/image/upload/v1761893448/mocha_pnlina.png",
+        "name": "Mocha",
+        "price": "Ksh 400"
+      }
+    },
+    "pastry": {
+      "chocolate-muffins": {
+        "description": "Decadent and moist with ganache topping",
+        "image-url": "https://res.cloudinary.com/dl8oh2h7z/image/upload/v1761894629/muffins_p8gyhg.jpg",
+        "name": "Chocolate Muffins",
+        "price": "Ksh 450"
+      },
+      "croissant": {
+        "description": "Freshly baked buttery delight",
+        "imageurl": "https://res.cloudinary.com/dl8oh2h7z/image/upload/v1761894447/croissant_ktp1uy.jpg",
+        "name": "Croissant",
+        "price": "Ksh 200"
+      },
+      "donuts": {
+        "description": "Sweet, soft, and freshly made",
+        "imageurl": "https://res.cloudinary.com/dl8oh2h7z/image/upload/v1761894765/donuts_lqgmtm.jpg",
+        "name": "Donuts",
+        "price": "Ksh 250"
+      }
+    }
+  }
+}

@@ -1,5 +1,6 @@
 package com.example.cafeshop.ui.orderpage
 
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -15,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -26,104 +28,103 @@ import androidx.navigation.compose.rememberNavController
 import com.example.cafeshop.R
 import com.example.cafeshop.ui.theme.CoffeeBrown
 import com.example.cafeshop.ui.theme.LatteBeige
+import com.google.firebase.database.FirebaseDatabase
 
-data class OrderItem(
+data class OrderItemUi(
     val name: String,
     val price: Double,
-    val imageRes: Int,
-    var quantity: Int
+    var quantity: Int,
+    val imageRes: Int? = null
+)
+
+data class FirebaseOrderItem(
+    val name: String = "",
+    val price: Double = 0.0,
+    val qty: Int = 0
+)
+
+data class FirebaseOrder(
+    val customerName: String = "",
+    val totalPrice: Double = 0.0,
+    val status: String = "pending",
+    val timestamp: Long = 0L,
+    val items: List<FirebaseOrderItem> = emptyList()
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun OrderScreen(navController: NavController) {
+fun OrderScreen(navController: NavController, isPreview: Boolean = false) {
+    val context = LocalContext.current
     var expanded by remember { mutableStateOf(false) }
 
     var orderItems by remember {
         mutableStateOf(
             listOf(
-                OrderItem("Cappuccino", 450.0, R.drawable.cappuchino, 1),
-                OrderItem("Caramel Latte", 500.0, R.drawable.latte, 2),
-                OrderItem("Chocolate Muffin", 250.0, R.drawable.muffins, 1)
+                OrderItemUi("Cappuccino", 350.0, 2, R.drawable.cappuchino),
+                OrderItemUi("Croissant", 200.0, 1, R.drawable.croissant)
             )
         )
     }
 
     val totalPrice = orderItems.sumOf { it.price * it.quantity }
 
+    // only use Firebase at runtime, not preview
+    val ordersRef = if (!isPreview) FirebaseDatabase.getInstance().getReference("orders") else null
+
+    fun buildFirebaseOrder(customerName: String): FirebaseOrder {
+        val items = orderItems.map { FirebaseOrderItem(it.name, it.price, it.quantity) }
+        return FirebaseOrder(
+            customerName = customerName,
+            totalPrice = totalPrice,
+            status = "pending",
+            timestamp = System.currentTimeMillis(),
+            items = items
+        )
+    }
+
+    fun placeOrder(customerName: String) {
+        if (isPreview) return // skip in preview
+        val firebaseOrder = buildFirebaseOrder(customerName)
+        val newOrderRef = ordersRef!!.push()
+        newOrderRef.setValue(firebaseOrder)
+            .addOnSuccessListener {
+                Toast.makeText(context, "Order placed — thank you!", Toast.LENGTH_SHORT).show()
+            }
+            .addOnFailureListener { ex ->
+                Toast.makeText(context, "Failed: ${ex.message}", Toast.LENGTH_LONG).show()
+            }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
-                title = {
-                    Text(
-                        text = "My Orders",
-                        color = Color.White,
-                        fontWeight = FontWeight.Bold
-                    )
-                },
+                title = { Text("My Orders", color = Color.White, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(
-                            imageVector = Icons.Filled.ArrowBack,
-                            contentDescription = "Back",
-                            tint = Color.White
-                        )
+                    IconButton(onClick = { if (!isPreview) navController.popBackStack() }) {
+                        Icon(imageVector = Icons.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
                     }
                 },
                 actions = {
                     IconButton(onClick = { expanded = true }) {
-                        Icon(
-                            imageVector = Icons.Filled.Menu,
-                            contentDescription = "Menu",
-                            tint = Color.White
-                        )
+                        Icon(imageVector = Icons.Filled.Menu, contentDescription = "Menu", tint = Color.White)
                     }
-
-                    DropdownMenu(
-                        expanded = expanded,
-                        onDismissRequest = { expanded = false }
-                    ) {
-                        DropdownMenuItem(
-                            text = { Text("Dashboard") },
-                            onClick = {
-                                expanded = false
-                                navController.navigate("dashboard")
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Menu") },
-                            onClick = {
-                                expanded = false
-                                navController.navigate("menu")
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Delivery") },
-                            onClick = {
-                                expanded = false
-                                navController.navigate("delivery")
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Profile") },
-                            onClick = {
-                                expanded = false
-                                navController.navigate("profile")
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("About Us") },
-                            onClick = {
-                                expanded = false
-                                navController.navigate("about")
-                            }
-                        )
+                    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                        DropdownMenuItem(text = { Text("Dashboard") }, onClick = {
+                            expanded = false
+                            if (!isPreview) navController.navigate("dashboard")
+                        })
+                        DropdownMenuItem(text = { Text("Menu") }, onClick = {
+                            expanded = false
+                            if (!isPreview) navController.navigate("menu")
+                        })
+                        DropdownMenuItem(text = { Text("Delivery") }, onClick = {
+                            expanded = false
+                            if (!isPreview) navController.navigate("delivery")
+                        })
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = CoffeeBrown,
-                    titleContentColor = Color.White,
-                    actionIconContentColor = Color.White
+                    containerColor = CoffeeBrown
                 )
             )
         },
@@ -139,7 +140,14 @@ fun OrderScreen(navController: NavController) {
                     if (it.name == itemName) it.copy(quantity = newQty) else it
                 }
             },
-            totalPrice = totalPrice
+            totalPrice = totalPrice,
+            onPlaceOrder = { customerName ->
+                if (customerName.isBlank()) {
+                    Toast.makeText(context, "Enter your name", Toast.LENGTH_SHORT).show()
+                } else {
+                    placeOrder(customerName)
+                }
+            }
         )
     }
 }
@@ -147,79 +155,53 @@ fun OrderScreen(navController: NavController) {
 @Composable
 fun OrderContent(
     modifier: Modifier = Modifier,
-    orderItems: List<OrderItem>,
+    orderItems: List<OrderItemUi>,
     onQuantityChange: (String, Int) -> Unit,
-    totalPrice: Double
+    totalPrice: Double,
+    onPlaceOrder: (String) -> Unit
 ) {
-    Column(
-        modifier = modifier
-            .background(LatteBeige)
-            .padding(16.dp)
-    ) {
-        LazyColumn(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
+    var customerName by remember { mutableStateOf("") }
+
+    Column(modifier = modifier.background(LatteBeige).padding(16.dp)) {
+        LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             items(orderItems) { item ->
-                OrderItemCard(
-                    orderItem = item,
-                    onQuantityChange = { newQty ->
-                        onQuantityChange(item.name, newQty)
-                    }
-                )
+                OrderItemCard(orderItem = item) { newQty ->
+                    onQuantityChange(item.name, newQty)
+                }
             }
         }
 
-        Divider(
-            color = Color(0xFFBCAAA4),
-            thickness = 1.dp,
-            modifier = Modifier.padding(vertical = 12.dp)
-        )
+        Divider(color = Color(0xFFBCAAA4), thickness = 1.dp, modifier = Modifier.padding(vertical = 12.dp))
 
-        // Total Section
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = "Total:",
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 20.sp,
-                color = CoffeeBrown
-            )
-            Text(
-                text = "Ksh ${"%,.0f".format(totalPrice)}",
-                fontWeight = FontWeight.Bold,
-                fontSize = 20.sp,
-                color = CoffeeBrown
-            )
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("Total:", fontWeight = FontWeight.SemiBold, fontSize = 20.sp, color = CoffeeBrown)
+            Text("Ksh ${"%,.0f".format(totalPrice)}", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = CoffeeBrown)
         }
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(12.dp))
+
+        OutlinedTextField(
+            value = customerName,
+            onValueChange = { customerName = it },
+            label = { Text("Your name") },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
 
         Button(
-            onClick = {
-                // Navigate to checkout page
-                // Example: navController.navigate("checkout")
-            },
+            onClick = { onPlaceOrder(customerName.trim()) },
             shape = RoundedCornerShape(12.dp),
             colors = ButtonDefaults.buttonColors(containerColor = CoffeeBrown),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(55.dp)
+            modifier = Modifier.fillMaxWidth().height(55.dp)
         ) {
-            Text(
-                text = "Proceed to Checkout",
-                color = Color.White,
-                fontSize = 18.sp,
-                textAlign = TextAlign.Center
-            )
+            Text("Place Order", color = Color.White, fontSize = 18.sp)
         }
     }
 }
 
 @Composable
-fun OrderItemCard(orderItem: OrderItem, onQuantityChange: (Int) -> Unit) {
+fun OrderItemCard(orderItem: OrderItemUi, onQuantityChange: (Int) -> Unit) {
     Card(
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(6.dp),
@@ -230,57 +212,34 @@ fun OrderItemCard(orderItem: OrderItem, onQuantityChange: (Int) -> Unit) {
             modifier = Modifier.padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Image(
-                painter = painterResource(id = orderItem.imageRes),
-                contentDescription = orderItem.name,
-                modifier = Modifier
-                    .size(70.dp)
-                    .clip(RoundedCornerShape(10.dp))
-            )
+            val imagePainter = orderItem.imageRes?.let { painterResource(id = it) }
+            if (imagePainter != null) {
+                Image(
+                    painter = imagePainter,
+                    contentDescription = orderItem.name,
+                    modifier = Modifier.size(70.dp).clip(RoundedCornerShape(10.dp))
+                )
+            } else {
+                Box(modifier = Modifier.size(70.dp).background(Color.LightGray))
+            }
 
             Spacer(modifier = Modifier.width(12.dp))
 
             Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = orderItem.name,
-                    fontWeight = FontWeight.Bold,
-                    color = CoffeeBrown,
-                    fontSize = 18.sp
-                )
-                Text(
-                    text = "Ksh ${orderItem.price}",
-                    color = Color.Gray,
-                    fontSize = 14.sp
-                )
+                Text(orderItem.name, fontWeight = FontWeight.Bold, color = CoffeeBrown, fontSize = 18.sp)
+                Text("Ksh ${orderItem.price}", color = Color.Gray, fontSize = 14.sp)
             }
 
-            // Quantity Buttons
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(
-                    onClick = {
-                        if (orderItem.quantity > 1)
-                            onQuantityChange(orderItem.quantity - 1)
-                    }
-                ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { if (orderItem.quantity > 1) onQuantityChange(orderItem.quantity - 1) }) {
                     Icon(
                         painter = painterResource(id = android.R.drawable.ic_media_previous),
                         contentDescription = "Decrease",
                         tint = CoffeeBrown
                     )
                 }
-
-                Text(
-                    text = "${orderItem.quantity}",
-                    fontWeight = FontWeight.SemiBold,
-                    color = CoffeeBrown,
-                    modifier = Modifier.padding(horizontal = 4.dp)
-                )
-
-                IconButton(
-                    onClick = { onQuantityChange(orderItem.quantity + 1) }
-                ) {
+                Text("${orderItem.quantity}", fontWeight = FontWeight.SemiBold, color = CoffeeBrown, modifier = Modifier.padding(horizontal = 4.dp))
+                IconButton(onClick = { onQuantityChange(orderItem.quantity + 1) }) {
                     Icon(
                         painter = painterResource(id = android.R.drawable.ic_input_add),
                         contentDescription = "Increase",
@@ -292,9 +251,9 @@ fun OrderItemCard(orderItem: OrderItem, onQuantityChange: (Int) -> Unit) {
     }
 }
 
-@Preview(showBackground = true, showSystemUi = true)
+@Preview(showBackground = true)
 @Composable
 fun OrderScreenPreview() {
     val navController = rememberNavController()
-    OrderScreen(navController = navController)
+    OrderScreen(navController = navController, isPreview = true)
 }

@@ -6,16 +6,17 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.example.cafeshop.ui.about.AboutUsScreen
 import com.example.cafeshop.ui.checkout.CheckoutScreen
-import com.example.cafeshop.ui.dashboard.DashboardScreen
-import com.example.cafeshop.ui.splash.SplashScreen
 import com.example.cafeshop.ui.contact.ContactUsScreen
+import com.example.cafeshop.ui.dashboard.DashboardScreen
 import com.example.cafeshop.ui.deliverypage.DeliveryScreen
 import com.example.cafeshop.ui.menu.MenuScreen
 import com.example.cafeshop.ui.orderpage.OrderScreen
 import com.example.cafeshop.ui.profilepage.ProfileScreen
+import com.example.cafeshop.ui.theme.screens.SplashScreen
 
 @Composable
 fun AppNavHost(navController: NavHostController) {
+
     NavHost(
         navController = navController,
         startDestination = Routes.SPLASH
@@ -24,14 +25,16 @@ fun AppNavHost(navController: NavHostController) {
         composable(Routes.SPLASH) {
             SplashScreen(
                 onStartClick = {
+                    // Navigate to dashboard and clear splash from back stack
                     navController.navigate(Routes.DASHBOARD) {
                         popUpTo(Routes.SPLASH) { inclusive = true }
+                        launchSingleTop = true
                     }
                 }
             )
         }
 
-        // 🟤 Dashboard Screen
+        // 🟤 Dashboard
         composable(Routes.DASHBOARD) {
             DashboardScreen(navController = navController)
         }

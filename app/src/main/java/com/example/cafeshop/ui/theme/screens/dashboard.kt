@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -31,7 +32,15 @@ fun DashboardScreen(navController: NavController) {
     var expanded by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
 
-    val categories = listOf("Coffee", "Tea", "Pastries", "Juice", "Snacks", "Desserts", "Specials")
+    val categories = listOf(
+        "Coffee",
+        "Tea",
+        "Pastries",
+        "Juice",
+        "Snacks",
+        "Desserts",
+        "Specials"
+    )
     val filteredCategories = categories.filter { it.contains(searchQuery, ignoreCase = true) }
 
     Scaffold(
@@ -45,7 +54,10 @@ fun DashboardScreen(navController: NavController) {
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
+                    IconButton(onClick = {
+                        // Optional: navigate back if previous route exists
+                        navController.popBackStack()
+                    }) {
                         Icon(
                             imageVector = Icons.Filled.ArrowBack,
                             contentDescription = "Back",
@@ -66,41 +78,21 @@ fun DashboardScreen(navController: NavController) {
                         expanded = expanded,
                         onDismissRequest = { expanded = false }
                     ) {
-                        DropdownMenuItem(
-                            text = { Text("Menu") },
-                            onClick = {
-                                expanded = false
-                                navController.navigate("menu")
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Orders") },
-                            onClick = {
-                                expanded = false
-                                navController.navigate("orders")
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Profile") },
-                            onClick = {
-                                expanded = false
-                                navController.navigate("profile")
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("About Us") },
-                            onClick = {
-                                expanded = false
-                                navController.navigate("about")
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Contact Us") },
-                            onClick = {
-                                expanded = false
-                                navController.navigate("contact")
-                            }
-                        )
+                        listOf(
+                            "Menu" to "menu",
+                            "Orders" to "order",
+                            "Profile" to "profile",
+                            "About Us" to "about",
+                            "Contact Us" to "contact"
+                        ).forEach { (label, route) ->
+                            DropdownMenuItem(
+                                text = { Text(label) },
+                                onClick = {
+                                    expanded = false
+                                    navController.navigate(route)
+                                }
+                            )
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -126,7 +118,7 @@ fun DashboardScreen(navController: NavController) {
 
             item {
                 Text(
-                    text = "Category",
+                    text = "Categories",
                     fontSize = 20.sp,
                     color = CoffeeBrown,
                     fontWeight = FontWeight.Bold,
@@ -134,8 +126,8 @@ fun DashboardScreen(navController: NavController) {
                 )
             }
 
-            items(filteredCategories.size) { index ->
-                CategoryItem(name = filteredCategories[index])
+            items(filteredCategories) { category ->
+                CategoryItem(name = category)
             }
         }
     }
@@ -226,7 +218,7 @@ fun BannerSection() {
             .height(200.dp)
     ) {
         Image(
-            painter = painterResource(id = R.drawable.cafebanner2),
+            painter = painterResource(id = R.drawable.cafebanner1),
             contentDescription = "Cafe Banner",
             modifier = Modifier.fillMaxSize()
         )

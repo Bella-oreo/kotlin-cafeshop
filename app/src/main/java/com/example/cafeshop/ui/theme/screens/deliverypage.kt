@@ -1,5 +1,7 @@
 package com.example.cafeshop.ui.deliverypage
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -16,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -123,6 +126,8 @@ fun DeliveryScreen(navController: NavController) {
 
 @Composable
 fun DeliveryScreenContent(modifier: Modifier = Modifier) {
+    val context = LocalContext.current // ✅ Needed for the phone dialer
+
     Column(
         modifier = modifier
             .padding(20.dp),
@@ -231,7 +236,7 @@ fun DeliveryScreenContent(modifier: Modifier = Modifier) {
                             fontSize = 14.sp
                         )
                         Text(
-                            text = "Contact: +254 712 345 678",
+                            text = "Contact: +254 703 811464",
                             color = Color.Gray,
                             fontSize = 14.sp
                         )
@@ -242,9 +247,14 @@ fun DeliveryScreenContent(modifier: Modifier = Modifier) {
 
         Spacer(modifier = Modifier.height(30.dp))
 
+        // ✅ Contact Rider Button (opens dialer)
         Button(
             onClick = {
-                // TODO: Implement call feature
+                val phoneNumber = "+254703811464"
+                val intent = Intent(Intent.ACTION_DIAL).apply {
+                    data = Uri.parse("tel:$phoneNumber")
+                }
+                context.startActivity(intent)
             },
             shape = RoundedCornerShape(12.dp),
             colors = ButtonDefaults.buttonColors(containerColor = CoffeeBrown),

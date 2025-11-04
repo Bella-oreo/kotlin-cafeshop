@@ -3,6 +3,9 @@
     xmlns:tools="http://schemas.android.com/tools"
     package="com.example.cafeshop">
 
+    <!-- Internet permission for Firebase, API calls, etc. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -16,7 +19,7 @@
 
         <!-- ✅ Splash Screen (Launcher Activity) -->
         <activity
-            android:name=".ui.splash.SplashActivity"
+            android:name=".ui.theme.screens.SplashActivity"
             android:exported="true"
             android:theme="@style/Theme.Cafeshop">
             <intent-filter>
@@ -28,9 +31,10 @@
         <!-- ✅ Main Activity -->
         <activity
             android:name=".ui.theme.screens.MainActivity"
-            android:exported="false"
+            android:exported="true"
             android:theme="@style/Theme.Cafeshop" />
 
+        <!-- Optional preloaded fonts metadata -->
         <meta-data
             android:name="preloaded_fonts"
             android:resource="@array/preloaded_fonts" />
